@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Command Center">
 <meta name="theme-color" content="#0e0f11">
 <meta name="robots" content="noindex">
-<meta name="cc-version" content="7b158ba25094f5a5">
+<meta name="cc-version" content="37bb3d2dd410d93c">
 <meta name="cc-donnees" content="https://raw.githubusercontent.com/kyrs0/cc-telephone/main/donnees.chiffre.json">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone.png">
@@ -405,10 +405,7 @@
       + '<button data-demander style="border:0;border-radius:12px;padding:9px 14px;font-weight:700;background:#7c5cff;color:#fff">Demander</button></div><div id="cp-rep" style="margin-top:8px;font-size:15px;line-height:1.5"></div></section>';
     if (C.calendrier && C.calendrier.length) h += '<section class="carte"><h2>Les prochains jours</h2>' + C.calendrier.slice(0, 6).map(function (e) { return ligne(esc(e.quoi), esc(e.date.split('-').reverse().slice(0, 2).join('/')), esc(e.detail)); }).join('') + '</section>';
     var x = [];
-    if (C.discipline) C.discipline.checks.forEach(function (c) {   // discipline en petits ronds (28/11/2026), plus de pourcentage
-      if (!c.points || !c.points.length) return;
-      x.push('<div class="ligne"><span>' + esc(c.regle) + '</span><b style="display:flex;flex-wrap:wrap;gap:3px;justify-content:flex-end;max-width:55%">' + c.points.map(function (p) { return '<i title="' + esc(p.l) + '" style="width:10px;height:10px;border-radius:50%;display:inline-block;background:' + (p.ok ? '#22c55e' : '#ef4444') + '"></i>'; }).join('') + '</b></div>');
-    });
+    // la discipline est un point par page sur le PC (28/11/2026)
     if (C.crash) x.push(ligne('Sans salaire, tu tiens', esc(C.crash[1].chiffre), 'krach −40 % : ' + esc(C.crash[2].chiffre)));
     if (C.fantome) x.push(ligne('Toi contre le fantôme MSCI World', (C.fantome.ecart >= 0 ? '+' : '') + eur(C.fantome.ecart, 0), eur(C.fantome.reel, 0) + ' contre ' + eur(C.fantome.fantome, 0)));
     if (C.futurs) x.push(ligne('10 000 futurs', n(C.futurs.chance100k, 1) + ' %', 'atteignent 100 000 € en 2032 · médiane ' + eur(C.futurs.mediane2032, 0)));
