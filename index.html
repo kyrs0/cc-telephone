@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Command Center">
 <meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex">
-<meta name="cc-version" content="3f638115f050dac7">
+<meta name="cc-version" content="8e7f9b23fffc131b">
 <meta name="cc-donnees" content="https://raw.githubusercontent.com/kyrs0/cc-telephone/main/donnees.chiffre.json">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone.png">
@@ -444,23 +444,36 @@ const BASE = 'https://kyrs0.github.io/cc-telephone/';
 const K_CLE = 'cc-widget-cle', K_SEL = 'cc-widget-sel', K_DER = 'cc-widget-dernier';
 const VIOLET = new Color('#a78bfa'), DOUX = new Color('#8f8a9c'), BLANC = Color.white(), VERT = new Color('#34d399'), ROUGE = new Color('#ff6b62');
 const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
-const VERSION = 'v3 · 07/12 23 h';
+const VERSION = 'v4 · 07/12 23 h 30';
 const q = (s) => JSON.stringify(s).replace(/</g, '\\u003c');
 const B64 = 'const b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));';
 const pause = (ms) => new Promise((ok) => Timer.schedule(ms, false, ok));
 
-// WebCrypto tourne dans une page web cachée (adresse https pour en avoir le droit). v3 (07/12) : le calcul part avec la
-// page et range sa réponse (un texte) dans window.__r ; on vient la lire. evaluateJavaScript avec attente renvoyait
-// « unsupported type » sur l'iPhone de Tom.
+// WebCrypto tourne dans une page web cachée (adresse https pour en avoir le droit). Deux façons, la 2e si la 1re échoue
+// (07/12, l'iPhone de Tom a refusé les deux premières versions) : A = le calcul part avec la page et range sa réponse
+// dans window.__r, qu'on vient lire ; B = evaluateJavaScript qui attend completion(). Les erreurs sont montrées.
+let derniereErreur = '';
 async function web(js) {
-  const wv = new WebView();
-  await wv.loadHTML('<html><body><script>function completion(x){window.__r=String(x)}\n' + js + '</scr' + 'ipt></body></html>', BASE);
-  for (let i = 0; i < 200; i++) {
-    const r = await wv.evaluateJavaScript('typeof window.__r === "string" ? window.__r : ""', false);
-    if (r) return r;
-    await pause(150);
-  }
-  return 'ERR:délai dépassé';
+  const erreurs = [];
+  try {
+    const wv = new WebView();
+    await wv.loadHTML('<html><body><script>window.__fini=function(x){window.__r=String(x)};\n' + js.split('completion(').join('window.__fini(') + '</scr' + 'ipt></body></html>', BASE);
+    for (let i = 0; i < 200; i++) {
+      const r = await wv.evaluateJavaScript('String(window.__r || "")', false);
+      if (r) return r;
+      await pause(150);
+    }
+    erreurs.push('A : délai');
+  } catch (e) { erreurs.push('A : ' + (e && e.message || e)); }
+  try {
+    const wv = new WebView();
+    await wv.loadHTML('<html><body></body></html>', BASE);
+    const r = await wv.evaluateJavaScript(js + ';0', true);
+    if (typeof r === 'string' && r) return r;
+    erreurs.push('B : réponse vide');
+  } catch (e) { erreurs.push('B : ' + (e && e.message || e)); }
+  derniereErreur = erreurs.join(' | ');
+  return 'ERR:' + derniereErreur;
 }
 async function deriver(mdp, env) {
   return await web(`(async()=>{try{${B64}const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(${q(mdp)}),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b(${q(env.sel)}),iterations:${Number(env.iter)}},k,256);completion(Array.from(new Uint8Array(bits)).map(x=>x.toString(16).padStart(2,'0')).join(''))}catch(e){completion('ERR:'+(e.message||e.name))}})()`);
@@ -474,7 +487,8 @@ async function demanderMdp(env) {
   for (let essai = 0; essai < 3; essai++) {
     const a = new Alert();
     a.title = 'Widget du Command Center (' + VERSION + ')';
-    a.message = essai ? 'Mot de passe incorrect, recommence.' : 'Le mot de passe de l’appli du téléphone (une seule fois). Il n’est pas gardé.';
+    a.message = derniereErreur ? 'Erreur technique : ' + derniereErreur : essai ? 'Mot de passe incorrect, recommence.' : 'Le mot de passe de l’appli du téléphone (une seule fois). Il n’est pas gardé.';
+    derniereErreur = '';
     a.addTextField('Mot de passe', '');   // visible : Tom veut voir ce qu'il tape (07/12)
     a.addAction('Valider'); a.addCancelAction('Annuler');
     if ((await a.presentAlert()) === -1) return null;
