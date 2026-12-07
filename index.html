@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Command Center">
 <meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex">
-<meta name="cc-version" content="6893e277dec4a4f2">
+<meta name="cc-version" content="7e0826882eb56f14">
 <meta name="cc-donnees" content="https://raw.githubusercontent.com/kyrs0/cc-telephone/main/donnees.chiffre.json">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone.png">
@@ -82,6 +82,7 @@
   .verrou .logo { width: 64px; height: 64px; border-radius: 18px; margin: 0 auto 18px; display: grid; place-items: center; font: 800 22px var(--titre); background: linear-gradient(140deg, #7c3aed, #2a1d4a); }
   .verrou h2 { font: 700 22px/1.2 var(--titre); margin: 0 0 8px; } .verrou p { color: #8f8a9c; font-size: 14px; margin: 0 0 18px; }
   .verrou input { width: 100%; font: 16px var(--sys); padding: 14px 16px; border-radius: 14px; border: 1px solid #2b2536; background: #121115; color: #f4f2f8; margin-bottom: 10px; }
+  .verrou .voir { display: flex; align-items: center; gap: 8px; justify-content: center; color: #8f8a9c; font-size: 14px; margin: 2px 0 14px; } .verrou .voir input { width: 18px; height: 18px; margin: 0; padding: 0; accent-color: #a78bfa; }
   .verrou button { width: 100%; font: 650 16px var(--sys); padding: 14px; border-radius: 14px; border: 0; background: #a78bfa; color: #000; }
   .verrou .err { color: #ff6b62; font-size: 13px; min-height: 18px; margin-top: 8px; }
 </style>
@@ -366,7 +367,8 @@
     var page = document.getElementById('page');
     page.className = ''; document.getElementById('onglets').style.display = 'none'; document.getElementById('titre').textContent = 'Command Center';
     page.innerHTML = '<form class="verrou" id="f-verrou"><div class="logo">CC</div><h2>Tes chiffres sont chiffrés</h2><p>Entre le mot de passe choisi dans le Command Center. Ce téléphone s’en souviendra.</p>'
-      + '<input type="password" id="mdp" autocomplete="current-password" placeholder="Mot de passe" required><button type="submit">Déverrouiller</button><div class="err" id="err">' + esc(message || '') + '</div></form>';
+      + '<input type="password" id="mdp" autocomplete="current-password" placeholder="Mot de passe" required><label class="voir"><input type="checkbox" id="voir-mdp"> Afficher le mot de passe</label><button type="submit">Déverrouiller</button><div class="err" id="err">' + esc(message || '') + '</div></form>';
+    document.getElementById('voir-mdp').addEventListener('change', function () { document.getElementById('mdp').type = this.checked ? 'text' : 'password'; });   // 07/12/2026 (Tom) : voir ce qu'on tape
     document.getElementById('f-verrou').addEventListener('submit', function (e) {
       e.preventDefault();
       var err = document.getElementById('err'); err.textContent = 'Un instant…';
@@ -464,7 +466,7 @@ async function demanderMdp(env) {
     const a = new Alert();
     a.title = 'Widget du Command Center';
     a.message = essai ? 'Mot de passe incorrect, recommence.' : 'Le mot de passe de l’appli du téléphone (une seule fois). Il n’est pas gardé.';
-    a.addSecureTextField('Mot de passe', '');
+    a.addTextField('Mot de passe', '');   // visible : Tom veut voir ce qu'il tape (07/12)
     a.addAction('Valider'); a.addCancelAction('Annuler');
     if ((await a.presentAlert()) === -1) return null;
     const cle = await deriver(a.textFieldValue(0), env);
