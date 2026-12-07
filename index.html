@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Command Center">
 <meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex">
-<meta name="cc-version" content="7e0826882eb56f14">
+<meta name="cc-version" content="5729469db55155c9">
 <meta name="cc-donnees" content="https://raw.githubusercontent.com/kyrs0/cc-telephone/main/donnees.chiffre.json">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone.png">
@@ -447,17 +447,18 @@ const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août'
 const q = JSON.stringify;
 const B64 = 'const b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));';
 
-// WebCrypto tourne dans une page web cachée (adresse https pour en avoir le droit)
+// WebCrypto tourne dans une page web cachée (adresse https pour en avoir le droit). Le « ;1 » final : Scriptable refuse
+// qu'un script rende une promesse (« unsupported type », 07/12) ; le résultat arrive par completion().
 async function web(js) {
   const wv = new WebView();
   await wv.loadHTML('<html><body></body></html>', BASE);
   return await wv.evaluateJavaScript(js, true);
 }
 async function deriver(mdp, env) {
-  return await web(`(async()=>{try{${B64}const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(${q(mdp)}),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b(${q(env.sel)}),iterations:${Number(env.iter)}},k,256);completion(Array.from(new Uint8Array(bits)).map(x=>x.toString(16).padStart(2,'0')).join(''))}catch(e){completion('ERR:'+(e.message||e.name))}})()`);
+  return await web(`(async()=>{try{${B64}const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(${q(mdp)}),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b(${q(env.sel)}),iterations:${Number(env.iter)}},k,256);completion(Array.from(new Uint8Array(bits)).map(x=>x.toString(16).padStart(2,'0')).join(''))}catch(e){completion('ERR:'+(e.message||e.name))}})();1`);
 }
 async function dechiffrer(cle, env) {
-  return await web(`(async()=>{try{${B64}const h=${q(cle)};const k=await crypto.subtle.importKey('raw',new Uint8Array(h.match(/../g).map(x=>parseInt(x,16))),'AES-GCM',false,['decrypt']);const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b(${q(env.iv)})},k,b(${q(env.donnees)}));completion(new TextDecoder().decode(p))}catch(e){completion('ERR:'+(e.message||e.name||'déchiffrement'))}})()`);
+  return await web(`(async()=>{try{${B64}const h=${q(cle)};const k=await crypto.subtle.importKey('raw',new Uint8Array(h.match(/../g).map(x=>parseInt(x,16))),'AES-GCM',false,['decrypt']);const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b(${q(env.iv)})},k,b(${q(env.donnees)}));completion(new TextDecoder().decode(p))}catch(e){completion('ERR:'+(e.message||e.name||'déchiffrement'))}})();1`);
 }
 const ok = (t) => t && !String(t).startsWith('ERR:');
 
