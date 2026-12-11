@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Command Center">
 <meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex">
-<meta name="cc-version" content="8e7f9b23fffc131b">
+<meta name="cc-version" content="1d26cdd43fbfa8f4">
 <meta name="cc-donnees" content="https://raw.githubusercontent.com/kyrs0/cc-telephone/main/donnees.chiffre.json">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone.png">
@@ -85,6 +85,9 @@
   .verrou .voir { display: flex; align-items: center; gap: 8px; justify-content: center; color: #8f8a9c; font-size: 14px; margin: 2px 0 14px; } .verrou .voir input { width: 18px; height: 18px; margin: 0; padding: 0; accent-color: #a78bfa; }
   .verrou button { width: 100%; font: 650 16px var(--sys); padding: 14px; border-radius: 14px; border: 0; background: #a78bfa; color: #000; }
   .verrou .err { color: #ff6b62; font-size: 13px; min-height: 18px; margin-top: 8px; }
+.jv{padding:12px}.jv input{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:12px;border:1px solid rgba(167,139,250,.35);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:16px}
+.jv>button{margin-top:8px;width:100%;padding:10px;border-radius:12px;border:0;background:#7c3aed;color:#fff;font:inherit;font-weight:600}
+.jv-p{margin:10px 2px 4px;line-height:1.45}.jv-l{background:none;border:0;color:#a78bfa;font:inherit;padding:4px 2px}
 </style>
 </head>
 <body>
@@ -207,6 +210,23 @@
   function tranche(arr, per) { var k = { '3M': 4, '6M': 7, '1A': 13 }[per]; return k ? arr.slice(-k) : arr; }
 
   /* ═════════ AUJOURD'HUI ═════════ */
+  /* JARVIS (11/12/2026) : seulement par le lien du PC (Wi-Fi ou Tailscale), jamais sur l'appli publiée :
+     la question part au PC, le modèle local répond avec les chiffres du CC ; rien d'autre ne sort. */
+  var jv = { q: '', r: '', pense: false };
+  function jarvisHtml() {
+    return '<h3 class="a-h">Demande à JARVIS</h3><div class="a-grp jv"><input id="jv-q" placeholder="Où j’en suis de mon capital ?" value="' + esc(jv.q) + '" autocomplete="off" enterkeyhint="send">'
+      + '<button data-jv>Demander</button><div id="jv-r">' + jarvisRep() + '</div></div>';
+  }
+  function jarvisRep() { return jv.pense ? '<p class="jv-p"><i>JARVIS réfléchit…</i></p>' : jv.r ? '<p class="jv-p">' + esc(jv.r) + '</p><button data-jv-lire class="jv-l">🔊 Écouter</button>' : ''; }
+  function jarvisDemander() {
+    var c = document.getElementById('jv-q'); if (!c || !c.value.trim() || jv.pense) return;
+    jv.q = c.value.trim(); jv.pense = true; jv.r = ''; document.getElementById('jv-r').innerHTML = jarvisRep();
+    fetch('jarvis', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: jv.q }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) { jv.r = r && r.ok ? r.texte : 'JARVIS n’a pas pu répondre' + (r && r.erreur ? ' (' + r.erreur + ')' : '') + '.'; },
+        function () { jv.r = 'Le PC ne répond pas.'; })
+      .then(function () { jv.pense = false; var z = document.getElementById('jv-r'); if (z) z.innerHTML = jarvisRep(); });
+  }
   function aujourdhui() {
     var cap = J.capital || {}, T = J.tel || {}, H = capitalSerie(), du10 = T.du10 || {}, total = g(cap, 'auCours.total');
     var pre = H.length > 1 ? H[H.length - 2] : null, delta = du10.total != null && pre ? du10.total - pre.total : null;
@@ -226,7 +246,7 @@
     if (S.length) s += '<h3 class="a-h">À surveiller</h3><div class="a-grp">' + S.map(function (x) {
       return '<div class="a-row"><span class="a-pt' + (x.niveau === 'ko' ? ' ko' : '') + '"></span><div class="a-txt"><b>' + esc(x.sujet) + ' : ' + esc(x.valeur) + '</b>' + (x.detail ? '<small>' + esc(x.detail) + '</small>' : '') + '</div></div>';
     }).join('') + '</div>';
-    return s + pied() + '<div class="pad"></div>';
+    return s + (SOURCE ? '' : jarvisHtml()) + pied() + '<div class="pad"></div>';
   }
 
   /* ═════════ CAPITAL ═════════ */
@@ -411,6 +431,7 @@
       document.getElementById('maj').textContent = 'PC injoignable';
     }).then(function () { b.classList.remove('tourne'); dessiner(); });
   }
+  document.getElementById('page').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'jv-q') { e.preventDefault(); jarvisDemander(); } });
   document.getElementById('onglets').addEventListener('click', function (e) {
     var t = e.target.closest('[data-o]'); if (!t) return;
     onglet = t.getAttribute('data-o'); stockEcrire('cc-tel-onglet', onglet);
@@ -419,6 +440,8 @@
   document.getElementById('page').addEventListener('click', function (e) {
     var t;
     if (e.target.closest('[data-rafraichir]')) { if (!verrouille) charger(); return; }
+    if (e.target.closest('[data-jv]')) { jarvisDemander(); return; }
+    if (e.target.closest('[data-jv-lire]')) { try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(jv.r); u.lang = 'fr-FR'; speechSynthesis.speak(u); } catch (x) { /* pas de voix */ } return; }
     if ((t = e.target.closest('[data-widget]'))) {   // 07/12/2026 : copie le script du widget pour Scriptable
       var bw = t, src = document.getElementById('widget-src').textContent;
       (navigator.clipboard ? navigator.clipboard.writeText(src) : Promise.reject()).then(function () { bw.textContent = 'Copié ✓ — colle-le dans Scriptable'; }, function () { bw.textContent = 'Copie impossible'; });
