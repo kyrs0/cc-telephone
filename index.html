@@ -9,7 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Command Center">
 <meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex">
-<meta name="cc-version" content="1d26cdd43fbfa8f4">
+<meta name="cc-push" content="BKqU22g-wgKkSqC30zqPZ-asVO5W2Wxd-H-Q0YBPdmikUwtTcWQKBS_XS7NBik8Y2ZETUH7buO4f6c7PjXcFDEw">
+<meta name="cc-version" content="c4a06cf652073abd">
 <meta name="cc-donnees" content="https://raw.githubusercontent.com/kyrs0/cc-telephone/main/donnees.chiffre.json">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone.png">
@@ -30,6 +31,15 @@
   html, body { margin: 0; background: #000; color: #f4f2f8; font: 14px/1.45 var(--sys); -webkit-text-size-adjust: 100%; }
   body { min-height: 100vh; padding-bottom: calc(env(safe-area-inset-bottom) + 70px); overflow-x: hidden; }
   button { font: inherit; color: inherit; }
+  /* 16/12/2026 : comme une vraie appli — écran de démarrage, pas de sélection de texte, tirer pour actualiser */
+  body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior-y: none; }
+  input, textarea { -webkit-user-select: text; user-select: text; }
+  .notif-code{margin:12px 0 0;text-align:left}.notif-code p{font-size:12px;color:#a1a1aa;margin:0 0 6px}.notif-code textarea{width:100%;height:84px;background:#0b0b10;color:#e4e4e7;border:1px solid #2a2a35;border-radius:10px;font:11px ui-monospace,monospace;padding:8px;-webkit-user-select:text;user-select:text}
+#splash { position: fixed; inset: 0; z-index: 50; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; transition: opacity .35s ease; }
+  #splash.parti { opacity: 0; pointer-events: none; }
+  #splash .lg { width: 84px; height: 84px; border-radius: 22px; display: grid; place-items: center; font: 800 32px var(--titre); color: #fff; background: linear-gradient(140deg, #8b5cf6, #4c1d95); box-shadow: 0 0 60px rgba(139,92,246,.55); }
+  #splash small { color: #8f8a9c; font: 500 14px var(--sys); letter-spacing: .02em; }
+  #tirer { position: fixed; z-index: 5; left: 50%; top: calc(env(safe-area-inset-top) + 6px); width: 34px; height: 34px; margin-left: -17px; border-radius: 50%; background: #1a1424; border: 1px solid #3b2d5c; display: grid; place-items: center; color: #a78bfa; font-size: 18px; opacity: 0; transform: translateY(-40px); transition: opacity .15s; pointer-events: none; }
   .crb { display: block; }
   .cache { display: none; }
   .vide { color: #8f8a9c; text-align: center; padding: 120px 24px 40px; }
@@ -92,6 +102,8 @@
 </head>
 <body>
 <span id="titre" class="cache"></span><span id="maj" class="cache"></span><span id="rafraichir" class="cache"></span>
+<div id="splash"><div class="lg">CC</div><small>Command Center</small></div>
+<div id="tirer">↻</div>
 <main id="page"><div class="vide">Chargement…</div></main>
 <nav id="onglets" class="tab"></nav>
 <script>
@@ -200,7 +212,26 @@
   function seg(nom, choix, actif, cls) { return '<div class="' + (cls || 'a-seg') + '">' + choix.map(function (c) { return '<button data-' + nom + '="' + c[0] + '" class="' + (c[0] === actif ? 'on' : '') + '">' + c[1] + '</button>'; }).join('') + '</div>'; }
   function pied() {
     return '<div class="pied">' + (J && J.genereLe ? (SOURCE ? 'Chiffres publiés ' : 'Chiffres du PC ') + depuis(J.genereLe) + (J._horsLigne ? ' · hors ligne' : '') : '')
-      + '<br><button data-rafraichir>Actualiser</button>' + (SOURCE ? '<button data-verrouiller>Verrouiller</button>' : '') + (document.getElementById('widget-src') ? '<button data-widget>Widget</button>' : '') + '</div>';
+      + '<br><button data-rafraichir>Actualiser</button>' + (SOURCE ? '<button data-verrouiller>Verrouiller</button>' : '') + (document.getElementById('widget-src') ? '<button data-widget>Widget</button>' : '') + (notifPossible() ? '<button data-notif>' + (stockLire('cc-notif') ? 'Notifications ✓' : 'Notifications') + '</button>' : '') + '</div>' + (notifCode ? '<div class="notif-code"><p>Envoie ce code sur ton PC (par mail ou message à toi-même), puis colle-le dans le Command Center : Réglages › Téléphone › Notifications.</p><textarea readonly>' + notifCode + '</textarea><button data-notif-partager>Partager le code</button></div>' : '');
+  }
+  /* 17/12/2026 : notifications (Web Push). Seulement dans l'appli installée sur l'écran d'accueil (exigence d'iPhone). */
+  var notifCode = null;
+  function cleNotif() { var m = document.querySelector('meta[name="cc-push"]'); return m && m.content ? m.content : null; }
+  function notifPossible() { return !!(SOURCE && cleNotif() && 'serviceWorker' in navigator); }
+  function octets(b) { var s = atob(b.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b.length + 3) % 4)), o = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) o[i] = s.charCodeAt(i); return o; }
+  function activerNotifs(bouton) {
+    var seul = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    if (!seul || !('PushManager' in window)) { bouton.textContent = 'Ouvre l’appli depuis l’écran d’accueil (Safari › Partager › Sur l’écran d’accueil)'; return; }
+    bouton.textContent = 'Autorisation…';
+    Notification.requestPermission().then(function (p) {
+      if (p !== 'granted') throw new Error('refusé');
+      return navigator.serviceWorker.ready;
+    }).then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (s) { return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: octets(cleNotif()) }); });
+    }).then(function (sub) {
+      var j = JSON.stringify(sub.toJSON()), b = btoa(unescape(encodeURIComponent(j))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      notifCode = 'CC-NOTIF-' + b; stockEcrire('cc-notif', '1'); dessiner();
+    }).catch(function (e) { bouton.textContent = e && e.message === 'refusé' ? 'Notifications refusées : Réglages iPhone › Notifications › CC' : 'Impossible : ' + (e && e.message || e); });
   }
   var ICO_POCHE = { btc: '₿', link: '🔗', pea: '📈', livret: '🐷' }, NOM_POCHE = { btc: 'Bitcoin', link: 'Chainlink', pea: 'PEA', livret: 'Livret A' };
   var ICO_ENV = { famille: '👪', achats: '🛍️', essence: '⛽', restau: '🍽️', vps: '🖥️', except: '⚡', fixes: '🏦' };
@@ -447,6 +478,8 @@
       (navigator.clipboard ? navigator.clipboard.writeText(src) : Promise.reject()).then(function () { bw.textContent = 'Copié ✓ — colle-le dans Scriptable'; }, function () { bw.textContent = 'Copie impossible'; });
       return;
     }
+    if ((t = e.target.closest('[data-notif]'))) { activerNotifs(t); return; }
+    if ((t = e.target.closest('[data-notif-partager]'))) { var bt = t; if (navigator.share) navigator.share({ text: notifCode }).catch(function () {}); else (navigator.clipboard ? navigator.clipboard.writeText(notifCode) : Promise.reject()).then(function () { bt.textContent = 'Copié ✓'; }, function () { bt.textContent = 'Sélectionne le code et copie-le'; }); return; }
     if (e.target.closest('[data-verrouiller]')) { stock.ecrire('cc-cle', null); stock.ecrire('cc-dernier', null); location.reload(); return; }
     if ((t = e.target.closest('[data-per]'))) { etat.per = t.getAttribute('data-per'); stockEcrire('cc-per', etat.per); dessiner(); return; }
     if ((t = e.target.closest('[data-capvue]'))) { etat.capVue = t.getAttribute('data-capvue'); stockEcrire('cc-capvue', etat.capVue); dessiner(); return; }
@@ -456,6 +489,36 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden && !verrouille) charger(); });
   setInterval(function () { if (!document.hidden && !verrouille) charger(); }, 60000);
   dessinerOnglets(); charger();
+  /* 16/12/2026 : écran de démarrage, gestes et mode hors ligne */
+  (function () {
+    var sp = document.getElementById('splash'), t0 = Date.now();
+    var cacher = function () { if (sp.classList.contains('parti')) return; setTimeout(function () { sp.classList.add('parti'); setTimeout(function () { sp.style.display = 'none'; }, 400); }, Math.max(0, 450 - (Date.now() - t0))); };
+    var page = document.getElementById('page');
+    new MutationObserver(function () { if (!page.querySelector('.vide') || /Pas de connexion|ne répond pas|mot de passe/i.test(page.textContent)) cacher(); }).observe(page, { childList: true, subtree: true });
+    if (document.getElementById('verrou')) cacher();
+    setTimeout(cacher, 4000);   // jamais plus de 4 s
+    // glisser à gauche / à droite : onglet suivant / précédent ; tirer vers le bas en haut de page : actualiser
+    var x0 = null, y0 = 0, tirer = document.getElementById('tirer'), tire = 0;
+    document.addEventListener('touchstart', function (e) { if (e.touches.length !== 1 || e.target.closest('input, textarea, .crb, svg')) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; tire = 0; }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (x0 == null) return;
+      var dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
+      if (window.scrollY <= 0 && dy > 0 && Math.abs(dy) > Math.abs(dx)) { tire = Math.min(dy, 110); tirer.style.opacity = Math.min(1, tire / 80); tirer.style.transform = 'translateY(' + (tire * .6 - 40) + 'px) rotate(' + tire * 3 + 'deg)'; }
+    }, { passive: true });
+    document.addEventListener('touchend', function (e) {
+      if (x0 == null) return;
+      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      tirer.style.opacity = 0; tirer.style.transform = 'translateY(-40px)';
+      if (tire >= 80 && !verrouille) { charger(); x0 = null; return; }
+      if (Math.abs(dx) > 70 && Math.abs(dy) < 45 && !verrouille) {
+        var i = ONGLETS.map(function (o) { return o[0]; }).indexOf(onglet), j = i + (dx < 0 ? 1 : -1);
+        if (j >= 0 && j < ONGLETS.length) { onglet = ONGLETS[j][0]; stockEcrire('cc-tel-onglet', onglet); window.scrollTo(0, 0); dessinerOnglets(); dessiner(); }
+      }
+      x0 = null;
+    }, { passive: true });
+    // hors ligne : seulement l'appli publiée (GitHub), pas la version du Wi-Fi de la maison
+    if (SOURCE && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { /* rien */ });
+  })();
 })();
 </script>
 <script type="text/plain" id="widget-src">// Command Center — widget iPhone (appli Scriptable). 07/12/2026. Lecture seule, il ne calcule rien.
