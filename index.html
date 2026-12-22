@@ -6,17 +6,17 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Command Center">
+<meta name="apple-mobile-web-app-title" content="Nisaba">
 <meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex">
 <meta name="cc-push" content="BKqU22g-wgKkSqC30zqPZ-asVO5W2Wxd-H-Q0YBPdmikUwtTcWQKBS_XS7NBik8Y2ZETUH7buO4f6c7PjXcFDEw">
-<meta name="cc-version" content="c4a06cf652073abd">
+<meta name="cc-version" content="4d914ff5999481a8">
 <meta name="cc-donnees" content="https://raw.githubusercontent.com/kyrs0/cc-telephone/main/donnees.chiffre.json">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone.png">
 <link rel="icon" href="icone.png">
 <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
-<title>Command Center</title>
+<title>Nisaba</title>
 <!-- Appli téléphone du Command Center V4, refaite le 06/12/2026 d'après la maquette validée par Tom
      (Maquettes\2026-12-06 Téléphone — version choisie.html) : noir et violet, 4 onglets.
      Aujourd'hui : gros chiffre et courbe, 3 pastilles, plan du mois en anneaux, à surveiller.
@@ -102,7 +102,7 @@
 </head>
 <body>
 <span id="titre" class="cache"></span><span id="maj" class="cache"></span><span id="rafraichir" class="cache"></span>
-<div id="splash"><div class="lg">CC</div><small>Command Center</small></div>
+<div id="splash"><div class="lg">N</div><small>Nisaba</small></div>
 <div id="tirer">↻</div>
 <main id="page"><div class="vide">Chargement…</div></main>
 <nav id="onglets" class="tab"></nav>
@@ -119,6 +119,11 @@
   var stockLire = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   var stockEcrire = function (k, v) { try { localStorage.setItem(k, v); } catch (e) { /* rien */ } };
   var onglet = stockLire('cc-tel-onglet');
+  /* 17/12/2026 : une notification ouvre l'onglet qui la concerne (#budget, #pea…) */
+  var ONGLET_DE = { budget: 'bud', livret: 'cap', pea: 'cap', crypto: 'cap', titres: 'cap', trading: 'cap', watchlist: 'auj', plan: 'auj' };
+  function ongletDuLien() { var h = (location.hash || '').slice(1); return ONGLET_DE[h] || null; }
+  if (ongletDuLien()) onglet = ongletDuLien();
+  window.addEventListener('hashchange', function () { var o = ongletDuLien(); if (o) { onglet = o; stockEcrire('cc-tel-onglet', o); window.scrollTo(0, 0); dessinerOnglets(); dessiner(); } });
   if (!ONGLETS.some(function (o) { return o[0] === onglet; })) onglet = 'auj';
   var etat = { per: stockLire('cc-per') || '1A', capVue: stockLire('cc-capvue') || 'du10', budVue: 'env', statPer: stockLire('cc-statper') || '1A' };
   /* Appli publiée sur GitHub (02-03/11/2026) : les chiffres arrivent chiffrés depuis cette adresse ;
@@ -212,7 +217,7 @@
   function seg(nom, choix, actif, cls) { return '<div class="' + (cls || 'a-seg') + '">' + choix.map(function (c) { return '<button data-' + nom + '="' + c[0] + '" class="' + (c[0] === actif ? 'on' : '') + '">' + c[1] + '</button>'; }).join('') + '</div>'; }
   function pied() {
     return '<div class="pied">' + (J && J.genereLe ? (SOURCE ? 'Chiffres publiés ' : 'Chiffres du PC ') + depuis(J.genereLe) + (J._horsLigne ? ' · hors ligne' : '') : '')
-      + '<br><button data-rafraichir>Actualiser</button>' + (SOURCE ? '<button data-verrouiller>Verrouiller</button>' : '') + (document.getElementById('widget-src') ? '<button data-widget>Widget</button>' : '') + (notifPossible() ? '<button data-notif>' + (stockLire('cc-notif') ? 'Notifications ✓' : 'Notifications') + '</button>' : '') + '</div>' + (notifCode ? '<div class="notif-code"><p>Envoie ce code sur ton PC (par mail ou message à toi-même), puis colle-le dans le Command Center : Réglages › Téléphone › Notifications.</p><textarea readonly>' + notifCode + '</textarea><button data-notif-partager>Partager le code</button></div>' : '');
+      + '<br><button data-rafraichir>Actualiser</button>' + (SOURCE ? '<button data-verrouiller>Verrouiller</button>' : '') + (document.getElementById('widget-src') ? '<button data-widget>Widget</button>' : '') + (notifPossible() ? '<button data-notif>' + (stockLire('cc-notif') ? 'Notifications ✓' : 'Notifications') + '</button>' : '') + '</div>' + (notifCode ? '<div class="notif-code"><p>Envoie ce code sur ton PC (par mail ou message à toi-même), puis colle-le dans Nisaba : Réglages › Téléphone › Notifications.</p><textarea readonly>' + notifCode + '</textarea><button data-notif-partager>Partager le code</button></div>' : '');
   }
   /* 17/12/2026 : notifications (Web Push). Seulement dans l'appli installée sur l'écran d'accueil (exigence d'iPhone). */
   var notifCode = null;
@@ -416,8 +421,8 @@
   function verrou(message) {
     verrouille = true;
     var page = document.getElementById('page');
-    page.className = ''; document.getElementById('onglets').style.display = 'none'; document.getElementById('titre').textContent = 'Command Center';
-    page.innerHTML = '<form class="verrou" id="f-verrou"><div class="logo">CC</div><h2>Tes chiffres sont chiffrés</h2><p>Entre le mot de passe choisi dans le Command Center. Ce téléphone s’en souviendra.</p>'
+    page.className = ''; document.getElementById('onglets').style.display = 'none'; document.getElementById('titre').textContent = 'Nisaba';
+    page.innerHTML = '<form class="verrou" id="f-verrou"><div class="logo">CC</div><h2>Tes chiffres sont chiffrés</h2><p>Entre le mot de passe choisi dans Nisaba. Ce téléphone s’en souviendra.</p>'
       + '<input type="password" id="mdp" autocomplete="current-password" placeholder="Mot de passe" required><label class="voir"><input type="checkbox" id="voir-mdp"> Afficher le mot de passe</label><button type="submit">Déverrouiller</button><div class="err" id="err">' + esc(message || '') + '</div></form>';
     document.getElementById('voir-mdp').addEventListener('change', function () { document.getElementById('mdp').type = this.checked ? 'text' : 'password'; });   // 07/12/2026 (Tom) : voir ce qu'on tape
     document.getElementById('f-verrou').addEventListener('submit', function (e) {
@@ -458,7 +463,7 @@
         .then(function () { b.classList.remove('tourne'); if (!verrouille) dessiner(); });
     }
     return fetch('donnees', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) { J = d; }, function () {
-      if (!J) J = { erreur: 'Le PC ne répond pas : le Command Center est-il ouvert, et es-tu sur le Wi-Fi de la maison ?' };
+      if (!J) J = { erreur: 'Le PC ne répond pas : Nisaba est-elle ouverte, et es-tu sur le Wi-Fi de la maison ?' };
       document.getElementById('maj').textContent = 'PC injoignable';
     }).then(function () { b.classList.remove('tourne'); dessiner(); });
   }
@@ -521,7 +526,7 @@
   })();
 })();
 </script>
-<script type="text/plain" id="widget-src">// Command Center — widget iPhone (appli Scriptable). 07/12/2026. Lecture seule, il ne calcule rien.
+<script type="text/plain" id="widget-src">// Nisaba — widget iPhone (appli Scriptable). 07/12/2026. Lecture seule, il ne calcule rien.
 // Les chiffres sont ceux de l'appli du téléphone (chiffrés sur GitHub). Le mot de passe n'est jamais gardé :
 // seule la clé qui en est tirée est rangée dans le trousseau de l'iPhone (Keychain).
 // Petit : capital + objectif + paie. Moyen/grand : + courbe, patrimoine, plan du mois. Écran verrouillé : une ligne.
@@ -572,7 +577,7 @@ const ok = (t) => t && !String(t).startsWith('ERR:');
 async function demanderMdp(env) {
   for (let essai = 0; essai < 3; essai++) {
     const a = new Alert();
-    a.title = 'Widget du Command Center (' + VERSION + ')';
+    a.title = 'Widget de Nisaba (' + VERSION + ')';
     a.message = derniereErreur ? 'Erreur technique : ' + derniereErreur : essai ? 'Mot de passe incorrect, recommence.' : 'Le mot de passe de l’appli du téléphone (une seule fois). Il n’est pas gardé.';
     derniereErreur = '';
     a.addTextField('Mot de passe', '');   // visible : Tom veut voir ce qu'il tape (07/12)
@@ -651,7 +656,7 @@ function widget(r) {
   const gr = new LinearGradient(); gr.colors = [new Color('#1d1236'), new Color('#000000')]; gr.locations = [0, 1]; w.backgroundGradient = gr;
   w.setPadding(14, 14, 12, 14);
   if (!r) {
-    texte(w, 'Command Center', 14, BLANC, true); w.addSpacer(6);
+    texte(w, 'Nisaba', 14, BLANC, true); w.addSpacer(6);
     const t = w.addText('Touche ici une fois pour donner le mot de passe de l’appli.'); t.font = Font.systemFont(12); t.textColor = DOUX;
     w.url = 'scriptable:///run/' + encodeURIComponent(Script.name());
     return w;
