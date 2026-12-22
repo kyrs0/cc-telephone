@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Command Center",
-  "short_name": "CC",
+  "name": "Nisaba",
+  "short_name": "Nisaba",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
