@@ -11,7 +11,7 @@
 <meta name="cc-pages" content="16">
 <meta name="robots" content="noindex">
 <meta name="cc-push" content="BKqU22g-wgKkSqC30zqPZ-asVO5W2Wxd-H-Q0YBPdmikUwtTcWQKBS_XS7NBik8Y2ZETUH7buO4f6c7PjXcFDEw">
-<meta name="cc-version" content="95d0d05bed4c3aa3">
+<meta name="cc-version" content="7f014cff0a66dbdf">
 <meta name="cc-donnees" content="https://raw.githubusercontent.com/kyrs0/cc-telephone/main/donnees.chiffre.json">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone.png">
@@ -36,7 +36,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:
 #onglets{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--t);display:flex;padding:0 12px env(safe-area-inset-bottom)}
 #onglets button{flex:1;text-align:center;font:17px Georgia,serif;color:var(--d);padding:16px 0 15px}#onglets .o{color:var(--t)}#onglets .o span{border-bottom:2px solid var(--v);padding-bottom:3px}
 .cache,[hidden]{display:none!important}.vide{color:var(--d);padding:60px 0;text-align:center}
-#splash{position:fixed;inset:0;z-index:20;background:#fff;display:flex;align-items:center;justify-content:center;font:400 34px Georgia,serif;transition:opacity .35s}#splash.parti{opacity:0}
+#splash{position:fixed;inset:0;z-index:20;background:#fff;display:flex;align-items:center;justify-content:center;transition:opacity .24s}#splash.parti{opacity:0}
+/* 23/12/2026 (Tom : « le 2 avec les couleurs du logo ») : un grain tombe, le N pousse, puis le grain du haut remplit l'écran et on entre */
+#splash svg{width:min(64vw,270px);height:auto;overflow:visible}#splash path{transform-box:fill-box;transform-origin:50% 100%}
+#splash .t{stroke-dasharray:1.02;stroke-dashoffset:0;animation:spt .6s .4s both cubic-bezier(.4,0,.2,1)}@keyframes spt{from{stroke-dashoffset:1.02}}#splash .t2{animation:spv .01s .92s both}@keyframes spv{from{opacity:0}}
+#splash .g{animation:spg .34s both cubic-bezier(.3,1.6,.5,1);animation-delay:calc(.88s + var(--i)*.055s)}@keyframes spg{from{transform:scale(0)}}
+#splash .chute{animation:spc .36s both cubic-bezier(.5,0,.9,.6),spf .14s .36s forwards}@keyframes spc{from{transform:translateY(-700px)}}@keyframes spf{to{transform:scale(1.5,.05);opacity:0}}
+#splash .porte{transform-origin:50% 50%;transform:scale(0)}#splash.ouvre .porte{transform:scale(48);transition:transform .44s cubic-bezier(.7,0,.6,1)}#splash.plein{background:var(--v)}
+@media (prefers-reduced-motion:reduce){#splash *{animation:none!important;transition:none!important}#splash .chute,#splash .porte{display:none}}
 #tirer{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:50%;margin-left:-16px;width:32px;height:32px;line-height:32px;text-align:center;z-index:9;opacity:0;color:var(--v);font-size:20px;background:#fff;border:1px solid var(--f2);border-radius:50%;pointer-events:none}
 .n{font-family:"DIN Alternate",Bahnschrift,sans-serif;font-variant-numeric:tabular-nums}.v{color:var(--v)}.u{color:var(--u)}.r{color:var(--r)}.d{color:var(--d)}p{margin:0}
 .gros{font-size:46px;line-height:1.05}.rec{font:400 25px/1.27 Georgia,serif;margin-bottom:6px}
@@ -74,7 +81,7 @@ svg{display:block;width:100%}svg text{font-family:"DIN Alternate",Bahnschrift,sa
 </head>
 <body>
 <span id="titre" class="cache"></span><span id="maj" class="cache"></span><span id="rafraichir" class="cache"></span>
-<div id="splash">Nisaba</div>
+<div id="splash" role="img" aria-label="Nisaba"><svg viewBox="70 50 370 390"><path class="t" pathLength="1" d="M140 410V130L344 400V236" fill="none" stroke="#16161a" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(339 258) rotate(-40)"><path class="g" style="--i:0" d="M0 0C28 -20.5 23.8 -59.04 0 -82C-23.8 -59.04 -28 -20.5 0 0Z" fill="#5b2bd6"/></g><g transform="translate(349 258) rotate(40)"><path class="g" style="--i:1" d="M0 0C28 -20.5 23.8 -59.04 0 -82C-23.8 -59.04 -28 -20.5 0 0Z" fill="#5b2bd6"/></g><g transform="translate(339 196) rotate(-40)"><path class="g" style="--i:2" d="M0 0C28 -20.5 23.8 -59.04 0 -82C-23.8 -59.04 -28 -20.5 0 0Z" fill="#5b2bd6"/></g><g transform="translate(349 196) rotate(40)"><path class="g" style="--i:3" d="M0 0C28 -20.5 23.8 -59.04 0 -82C-23.8 -59.04 -28 -20.5 0 0Z" fill="#5b2bd6"/></g><g transform="translate(344 152) rotate(0)"><path class="g" style="--i:4" d="M0 0C28 -20.5 23.8 -59.04 0 -82C-23.8 -59.04 -28 -20.5 0 0Z" fill="#5b2bd6"/></g><path class="t2" d="M344 300V180" stroke="#16161a" stroke-width="12" stroke-linecap="round"/><g transform="translate(140 418)"><path class="chute" d="M0 0C28 -20.5 23.8 -59.04 0 -82C-23.8 -59.04 -28 -20.5 0 0Z" fill="#5b2bd6"/></g><g transform="translate(344 152)"><path class="porte" d="M0 0C28 -20.5 23.8 -59.04 0 -82C-23.8 -59.04 -28 -20.5 0 0Z" fill="#5b2bd6"/></g></svg></div>
 <div id="tirer">↻</div>
 <header id="haut"></header>
 <main id="page"><div class="vide">Chargement…</div></main>
@@ -449,7 +456,7 @@ svg{display:block;width:100%}svg text{font-family:"DIN Alternate",Bahnschrift,sa
       accueil() { const x = w(); if (x.attente) return h('Ton année ' + x.attente.annee + ' arrive') + doux('Elle s’ouvrira quand Nisaba aura :') + x.attente.manque.map((m) => l(maj(m), '')).join('');
         return x.nouveau && x.story ? `<button class="wr-b" data-wr>Ton année ${x.story.annee}<small>Touche pour ${stockLire('cc-wrapped') === String(x.story.annee) ? 'la revoir' : 'la découvrir'}</small></button>` : ''; },
       revoir() { const x = w(); return x.story ? `<button class="plein" data-wr>Revoir ton année ${x.story.annee}</button>` : ''; },
-      seul() { const x = w(); if (!vu && x.nouveau && x.story && !verrouille && stockLire('cc-wrapped') !== String(x.story.annee)) ouvrir(); },
+      seul() { if (document.getElementById('splash').style.display !== 'none') return; const x = w(); if (!vu && x.nouveau && x.story && !verrouille && stockLire('cc-wrapped') !== String(x.story.annee)) ouvrir(); },
     };
   })();
   window.WR = WR;
@@ -571,7 +578,15 @@ svg{display:block;width:100%}svg text{font-family:"DIN Alternate",Bahnschrift,sa
   /* 16/12/2026 : écran de démarrage, gestes et mode hors ligne */
   (function () {
     var sp = document.getElementById('splash'), t0 = Date.now();
-    var cacher = function () { if (sp.classList.contains('parti')) return; setTimeout(function () { sp.classList.add('parti'); setTimeout(function () { sp.style.display = 'none'; }, 400); }, Math.max(0, 450 - (Date.now() - t0))); };
+    var calme = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, lance = false;
+    // l'animation finit toujours son dessin (1,3 s), puis s'ouvre dès que les chiffres sont là
+    var cacher = function () {
+      if (lance) return; lance = true;
+      setTimeout(function () {
+        sp.classList.add('ouvre');
+        setTimeout(function () { if (!calme) sp.classList.add('plein'); sp.classList.add('parti'); setTimeout(function () { sp.style.display = 'none'; if (page === 'accueil') WR.seul(); }, 260); }, calme ? 0 : 440);
+      }, Math.max(0, (calme ? 450 : 1300) - (Date.now() - t0)));
+    };
     var zone = document.getElementById('page');
     new MutationObserver(function () { if (!zone.querySelector('.vide') || /Pas de connexion|ne répond pas|mot de passe/i.test(zone.textContent)) cacher(); }).observe(zone, { childList: true, subtree: true });
     if (document.getElementById('verrou')) cacher();
