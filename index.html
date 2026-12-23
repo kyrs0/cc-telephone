@@ -11,7 +11,7 @@
 <meta name="cc-pages" content="16">
 <meta name="robots" content="noindex">
 <meta name="cc-push" content="BKqU22g-wgKkSqC30zqPZ-asVO5W2Wxd-H-Q0YBPdmikUwtTcWQKBS_XS7NBik8Y2ZETUH7buO4f6c7PjXcFDEw">
-<meta name="cc-version" content="8cdca7d15528a75e">
+<meta name="cc-version" content="b2d4c18ad30aa7e2">
 <meta name="cc-donnees" content="https://raw.githubusercontent.com/kyrs0/cc-telephone/main/donnees.chiffre.json">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone.png">
@@ -223,7 +223,8 @@ svg{display:block;width:100%}svg text{font-family:"DIN Alternate",Bahnschrift,sa
     (g(J, 'notifs') || []).filter((n) => !/^env-|^mode-/.test(n.cle)).slice(0, 4).forEach((n) => { s += lien(PAGES[n.page] ? n.page : 'accueil', esc(n.titre), '', esc(n.texte)); });
     if (cal.length) s += h('Ce qui arrive') + cal.map((x) => l(esc(x.quoi), dans(joursAvant(x.date)), dl(x.date) + (x.detail ? ' · ' + esc(x.detail) : ''))).join('');
     if (pr) s += h('Prochain palier', 'reste ' + eur(pr.reste)) + jauge(pr.pct) + `<p>${eur(pr.montant)}${pr.dateHaute ? ` entre ${moisNom(pr.dateHaute)} et ${moisNom(pr.dateBasse)} ${pr.dateBasse.slice(0, 4)}` : ''}.${pr.recompense ? ' Récompense : ' + esc(pr.recompense.toLowerCase()) + '.' : ''}</p>`;
-    const mv = g(J, 'tel.mouvements') || []; if (mv.length) s += h('Derniers mouvements') + mv.map((m) => l(esc(m.libelle), (m.montant > 0 ? '+' : '') + centimes(m.montant), dl(m.date) + ' · ' + esc(m.compte), m.montant > 0 ? 'u' : '')).join('');
+    const mv = g(J, 'tel.mouvements') || []; const fl = g(J, 'pages.fil') || []; if (fl.length) s += h('Fait sans toi') + fl.slice(0, 5).map((x) => l(esc(x.texte), '', esc(x.outil) + ' · ' + dl(String(x.quand).slice(0, 10)))).join('');
+    if (mv.length) s += h('Derniers mouvements') + mv.map((m) => l(esc(m.libelle), (m.montant > 0 ? '+' : '') + centimes(m.montant), dl(m.date) + ' · ' + esc(m.compte), m.montant > 0 ? 'u' : '')).join('');
     return s + (SOURCE ? '' : jarvisHtml()) + pied();
   }
 
