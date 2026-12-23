@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Nisaba">
 <meta name="theme-color" content="#ffffff">
-<meta name="cc-pages" content="16">
+<meta name="cc-pages" content="19">
 <meta name="robots" content="noindex">
 <meta name="cc-push" content="BKqU22g-wgKkSqC30zqPZ-asVO5W2Wxd-H-Q0YBPdmikUwtTcWQKBS_XS7NBik8Y2ZETUH7buO4f6c7PjXcFDEw">
-<meta name="cc-version" content="7f014cff0a66dbdf">
+<meta name="cc-version" content="fdec1a14db8b7049">
 <meta name="cc-donnees" content="https://raw.githubusercontent.com/kyrs0/cc-telephone/main/donnees.chiffre.json">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone.png">
@@ -77,6 +77,7 @@ svg{display:block;width:100%}svg text{font-family:"DIN Alternate",Bahnschrift,sa
 #wr .eau{animation:we 1.4s both ease-out}@keyframes we{from{height:0}}
 @media (prefers-reduced-motion:reduce){#wr *{animation:none!important}}
 .wr-b{display:block;width:100%;background:var(--v);color:#fff;padding:18px 18px 17px;margin:14px 0 18px;font:400 21px/1.25 Georgia,serif}.wr-b small{display:block;font:14px -apple-system,"Segoe UI",sans-serif;margin-top:3px}
+details{border-bottom:1px solid #e4e4e8}summary{display:flex;justify-content:space-between;gap:14px;padding:13px 0;cursor:pointer;list-style:none;align-items:baseline}summary::-webkit-details-marker{display:none}summary small{display:block;color:#6b6b74;font-size:13px;flex:none}details p{margin:0 0 14px;color:#3b3b44}details .l:last-child{border-bottom:0}.l em{font-style:normal;font-size:13px;margin-left:6px}.l em.r,.n.r{color:#b3261e}.l em.u{color:#1b7a45}
 </style>
 </head>
 <body>
@@ -351,6 +352,8 @@ svg{display:block;width:100%}svg text{font-family:"DIN Alternate",Bahnschrift,sa
   }
   function stats() {
     const N1 = g(J, 'pages.sante'), S = J.stats, H1 = g(J, 'pages.habitudes') || [], ec = 2 * Math.PI * 46; let s = '';
+    const Ko = g(J, 'pages.constats'), Ev = g(J, 'pages.evolution') || [], Dx = g(J, 'pages.deuxMois');
+    if (Ko) s += h('Ce qui ne va pas') + (Ko.ko.length ? Ko.ko.map((k) => l(esc(k.titre), eur(k.v), esc(k.texte))).join('') : doux('Rien à signaler en ce moment.')) + (Ko.ok.length ? h('Ce qui va bien') + Ko.ok.map((t) => `<p>${esc(t)}</p>`).join('') : '') + h('Ta note de santé');
     if (N1) s += `<div style="display:flex;gap:18px;align-items:center"><svg viewBox="0 0 110 110" style="width:118px;flex:none"><circle cx="55" cy="55" r="46" fill="none" stroke="#e4e4e8" stroke-width="8"/><circle cx="55" cy="55" r="46" fill="none" stroke="#5b2bd6" stroke-width="8" stroke-dasharray="${ec * N1.note / 100} 400" transform="rotate(-90 55 55)"/><text x="55" y="67" text-anchor="middle" style="font-size:36px;fill:#16161a">${N1.note}</text></svg><p class="rec" style="margin:0">Ta note de santé, sur 100.</p></div><div style="margin-top:14px">${N1.parts.map((p) => env(esc(p.nom), Math.round(p.pts), p.max).replace(' €</span>', '</span>').replace('</div></div>', `</div><small class="d" style="grid-column:1/3">${esc(p.detail)}</small></div>`)).join('')}</div>`;
     if (S) {
       const R = S.rendement, D = S.depenses, X = S.records || {};
@@ -361,14 +364,30 @@ svg{display:block;width:100%}svg text{font-family:"DIN Alternate",Bahnschrift,sa
         + (H1.length ? h('Tes habitudes') + H1.map((b) => `<div class="hab"><b>${esc(b.titre)}</b><p class="n">${esc(b.chiffre)}</p><small>${esc(b.constat)}</small></div>`).join('') : '')
         + h('Records') + (X.meilleurMois ? l('Meilleur mois', eurS(X.meilleurMois.gain), esc(X.meilleurMois.mois), 'u') : '') + (X.pireMois ? l('Pire mois', eurS(X.pireMois.gain), esc(X.pireMois.mois), 'r') : '');
     }
+    if (Ev.length > 1) s += h('Chaque poche, mois par mois', 'au 10') + [['total', 'Capital'], ['pea', 'PEA'], ['epargne', 'Livret A'], ['crypto', 'Crypto'], ['titres', 'Compte-titres'], ['trading', 'Trading']].map(([k, nom], n) => { const L = Ev.filter((x) => x[k] != null && (x[k] > 0 || k === 'total')); if (!L.length) return '';
+      return `<details${n ? '' : ' open'}><summary>${nom}<span class="n">${eur(L[L.length - 1][k])}</span></summary>${L.slice(-12).reverse().map((x) => { const p = L[L.indexOf(x) - 1], d = p ? x[k] - p[k] : null; return l(moisNom(x.iso) + ' ' + x.iso.slice(0, 4), eur(x[k]) + (d == null ? '' : ` <em class="${signe(d) || ''}">${eurS(d)}</em>`)); }).join('')}</details>`; }).join('');
+    if (Dx) s += h(moisNom(Dx[0].iso) + ' et ' + moisNom(Dx[1].iso)) + [['Dépensé', 'dep', -1], ['Placé', 'place', 1], ['Rentrées', 'entre', 1]].map(([n, k, q]) => l(n, eur(Dx[1][k]) + ` <em class="${signe((Dx[1][k] - Dx[0][k]) * q) || ''}">${eurS(Dx[1][k] - Dx[0][k])}</em>`, eur(Dx[0][k]) + ' en ' + moisNom(Dx[0].iso))).join('');
     s += WR.revoir();
     return s || parti();
+  }
+  function abonnements() {
+    const A = g(J, 'pages.abonnements'); if (!A) return parti(); const T = (L, k) => L.reduce((a, x) => a + x[k], 0), li2 = (L) => L.slice().sort((a, b) => b.mois - a.mois).map((x) => l(esc(x.nom), centimes(x.mois), [x.prochain ? 'prochain ' + dl(x.prochain) : '', eur(x.an) + ' par an'].filter(Boolean).join(' · '))).join('');
+    return doux('Ce qui part tout seul, chaque mois') + `<p class="gros" style="font-family:Georgia,serif">${centimes(T(A.liste, 'mois') + T(A.foyer, 'mois'))}</p>` + h('Abonnements et assurances', eur(T(A.liste, 'an')) + ' par an') + li2(A.liste) + h('Famille et crédit', eur(T(A.foyer, 'an')) + ' par an') + li2(A.foyer);
+  }
+  function savoir() {
+    const S = g(J, 'pages.savoir'); if (!S) return parti(); const px = (v, d) => (v == null ? '—' : num(v, d === 'JPY' ? 0 : 2) + ' ' + ({ USD: '$', JPY: '¥', EUR: '€' }[d] || d));
+    return h('Ta grille', 'sur 10') + S.notes.slice().sort((a, b) => (b.noteJour || b.note || 0) - (a.noteJour || a.note || 0)).map((n) => l(esc(n.nom), n.noteJour != null ? num(n.noteJour, 1) : n.note != null ? num(n.note, 1) : '—', 'prix juste ' + px(n.juste, n.devise) + (n.ecart != null ? ' · cours ' + pct(n.ecart) + ' du prix juste' : ''))).join('') + doux('La note informe, elle ne dit ni d’acheter ni de vendre.')
+      + h('Les mots', S.mots.length + ' expliqués') + S.mots.slice().sort((a, b) => a.mot.localeCompare(b.mot, 'fr')).map((m) => `<details><summary>${esc(m.mot)}</summary><p>${esc(m.dit)}</p></details>`).join('');
+  }
+  function parcours() {
+    const P = g(J, 'pages.parcours'); if (!P) return parti(); const q = (d) => (String(d).length > 7 ? dl(String(d).slice(0, 10)) + ' ' + String(d).slice(0, 4) : String(d));
+    return rec(`${P.creations.length} créations depuis le début, dont ${P.creations.filter((c) => c.etat === 'actif').length} qui tournent aujourd’hui.`) + [['actif', 'Ça tourne aujourd’hui'], ['en test', 'En test'], ['fini', 'Fini'], ['arrêté', 'Arrêté']].map(([e, n]) => { const L = P.creations.filter((c) => c.etat === e).sort((a, b) => (a.debut < b.debut ? 1 : -1)); return L.length ? h(n, String(L.length)) + L.map((c) => `<details><summary>${esc(c.nom)}</summary><p>${esc(c.quoi)}</p></details>`).join('') : ''; }).join('')
+      + h('Les dernières étapes') + P.etapes.map((e) => `<details><summary>${esc(e.t)}<small>${esc(q(e.d))}</small></summary><p>${esc(e.x)}</p></details>`).join('');
   }
   function vie() {
     const V = g(J, 'pages.vie'); if (!V) return parti(); const X = V.voiture;
     return `<div class="po">${V.objets.map((o) => `<div>${esc(o.nom)}<small>${[o.valeur != null ? eur(o.valeur) + ' aujourd’hui' : '', o.prix ? 'acheté ' + eur2(o.prix) : ''].filter(Boolean).join('<br>')}</small></div>`).join('')}</div>`
       + h('Ta voiture', eur(X.an) + ' par an') + X.postes.filter((p) => p.mois > 0).map((p) => l(esc(p.nom), centimes(p.mois), 'par mois')).join('') + (X.km ? l('Compteur', num(X.km) + ' km') : '') + (X.entretien.length ? h('À faire sur la voiture') + X.entretien.map((e) => l(esc(e.nom), e.quand ? dl(e.quand) : '')).join('') : '')
-      + h('Contrats, par an', eur(V.contratsAn)) + V.contrats.slice().sort((a, b) => b.an - a.an).map((c) => l(esc(c.nom), eur(c.an))).join('')
       + h('Projets') + (V.projets.length ? V.projets.map((p) => l(esc(p.nom), 'reste ' + eur(p.reste))).join('') : doux('Aucun projet noté. Tu peux en ajouter sur ton PC.')) + (V.envies.length ? h('Envies') + V.envies.map((e) => l(esc(e.nom), e.prix ? eur(e.prix) : '')).join('') : '');
   }
   function fiscal() {
@@ -461,8 +480,8 @@ svg{display:block;width:100%}svg text{font-family:"DIN Alternate",Bahnschrift,sa
   })();
   window.WR = WR;
   document.addEventListener('click', (e) => { if (e.target.closest('[data-wr]')) WR.ouvrir(); });
-  const PAGES = { accueil: ['Accueil', accueil], budget: ['Budget', budget], flux: ['Flux', flux], revenus: ['Revenus', revenus], livret: ['Livret A', livret], patrimoine: ['Patrimoine', patrimoine], plan: ['Plan', plan], pea: ['PEA', pea], crypto: ['Crypto', crypto], titres: ['Compte-titres', titres], trading: ['Trading', trading], watchlist: ['Watchlist', watchlist], objectifs: ['Objectifs', objectifs], stats: ['Stats', stats], vie: ['Ma vie', vie], fiscal: ['Fiscal', fiscal] };
-  const PARTIES = [['Accueil', ['accueil']], ['Argent', ['budget', 'flux', 'revenus', 'livret', 'patrimoine']], ['Investir', ['plan', 'pea', 'crypto', 'titres', 'trading', 'watchlist']], ['Moi', ['objectifs', 'stats', 'vie', 'fiscal']]], ORDRE = Object.keys(PAGES), derniere = {};
+  const PAGES = { accueil: ['Accueil', accueil], budget: ['Budget', budget], flux: ['Flux', flux], revenus: ['Revenus', revenus], livret: ['Livret A', livret], patrimoine: ['Patrimoine', patrimoine], plan: ['Plan', plan], pea: ['PEA', pea], crypto: ['Crypto', crypto], titres: ['Compte-titres', titres], trading: ['Trading', trading], watchlist: ['Watchlist', watchlist], objectifs: ['Objectifs', objectifs], stats: ['Stats', stats], abonnements: ['Abonnements', abonnements], savoir: ['Savoir', savoir], parcours: ['Parcours', parcours], vie: ['Ma vie', vie], fiscal: ['Fiscal', fiscal] };
+  const PARTIES = [['Accueil', ['accueil']], ['Argent', ['budget', 'flux', 'abonnements', 'revenus', 'livret', 'patrimoine']], ['Investir', ['plan', 'pea', 'crypto', 'titres', 'trading', 'watchlist', 'savoir']], ['Moi', ['objectifs', 'stats', 'vie', 'parcours', 'fiscal']]], ORDRE = Object.keys(PAGES), derniere = {};
   let page = pageDuLien() || stockLire('nis-page'); if (!PAGES[page]) page = 'accueil';
   let cherche = null, mots = '', dessine = '';
   const partie = () => PARTIES.findIndex((p) => p[1].includes(page));
