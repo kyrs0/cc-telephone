@@ -11,7 +11,7 @@
 <meta name="cc-pages" content="19">
 <meta name="robots" content="noindex">
 <meta name="cc-push" content="BKqU22g-wgKkSqC30zqPZ-asVO5W2Wxd-H-Q0YBPdmikUwtTcWQKBS_XS7NBik8Y2ZETUH7buO4f6c7PjXcFDEw">
-<meta name="cc-version" content="69f7bc52bea1dda6">
+<meta name="cc-version" content="0b50d59a3d8fc013">
 <meta name="cc-donnees" content="https://raw.githubusercontent.com/kyrs0/cc-telephone/main/donnees.chiffre.json">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone.png">
@@ -87,6 +87,92 @@ details{border-bottom:1px solid #e4e4e8}summary{display:flex;justify-content:spa
 <header id="haut"></header>
 <main id="page"><div class="vide">Chargement…</div></main>
 <nav id="onglets"></nav>
+<script>
+/* Trophée débloqué (24/12/2026, idée de Tom) : une coupe en 3D qui monte en tournant, avec des confettis, en plein écran.
+   Une seule fois par trophée gagné (les « vus » sont gardés), l'un après l'autre s'il y en a plusieurs. Trois tailles :
+   petit trophée, palier, platine. Le même fichier sert au PC et au téléphone (telephone.js l'insère dans l'appli publiée).
+   WebGL sans bibliothèque ; sans WebGL, le texte et les confettis suffisent. « Réduire les animations » : coupe immobile, sauf sur le PC
+   (o.anime) : le Windows de Tom a les animations coupées, et il a demandé celle-ci exprès. */
+(function (racine) {
+  'use strict';
+const CAS={petit:{met:[.90,.66,.26],n:70,taille:.86},palier:{met:[.93,.68,.22],n:230,taille:1},platine:{met:[.80,.83,.88],n:380,taille:1.06}};
+const COUL=['#5b2bd6','#e0a92e','#141418','#b79cf5','#f3d27a'],CLE='nisaba_trophees_vus';
+let G=null,ouvert=false;
+function modele(){if(G)return G;
+/* géométrie : position, normale, matière (0 métal, 1 socle noir, 2 grain violet) */
+const P=[],N=[],M=[],I=[];
+function grille(f,nu,nv,m){const b=P.length/3;for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const u=i/nu,v=j/nv,e=1e-3,p=f(u,v),a=f(u+e,v),a2=f(u-e,v),c=f(u,v+e),c2=f(u,v-e);
+  const d1=a.map((x,k)=>x-a2[k]),d2=c.map((x,k)=>x-c2[k]);let n=[d1[1]*d2[2]-d1[2]*d2[1],d1[2]*d2[0]-d1[0]*d2[2],d1[0]*d2[1]-d1[1]*d2[0]],l=Math.hypot(...n)||1;P.push(...p);N.push(...n.map(x=>x/l));M.push(m)}
+ for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=b+i*(nv+1)+j,c=a+nv+1;I.push(a,c,a+1,c,c+1,a+1)}}
+const lisse=(pts)=>v=>{v=Math.min(.9999,Math.max(0,v))*(pts.length-1);const i=Math.floor(v),t=v-i,g=k=>pts[Math.max(0,Math.min(pts.length-1,k))],h=q=>{const a=g(i-1)[q],b=g(i)[q],c=g(i+1)[q],d=g(i+2)[q];return .5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t)};return[h(0),h(1)]};
+const tour=(pts,m,nv=60)=>{const q=lisse(pts);grille((u,v)=>{const[r,y]=q(v),a=u*Math.PI*2;return[r*Math.cos(a),y,r*Math.sin(a)]},72,nv,m)};
+const COUPE=[[.10,-.42],[.10,-.30],[.16,-.18],[.40,.02],[.57,.30],[.63,.62],[.66,.92],[.70,1.0],[.66,1.0],[.60,.90],[.55,.50],[.36,.12],[.0,.02]],pc=lisse(COUPE);
+tour(COUPE,0,110);tour([[.10,-.40],[.17,-.46],[.17,-.50],[.09,-.56],[.08,-.68],[.14,-.80],[.36,-.88],[.38,-.92],[.36,-.94]],0,60);
+tour([[0,-.93],[.44,-.93],[.46,-.94],[.46,-1.24],[.50,-1.26],[.50,-1.34],[.48,-1.36],[0,-1.36]],1,80);
+for(const s of[1,-1]){const an=lisse([[.60,.80],[.84,.88],[1.02,.70],[.98,.40],[.74,.16],[.46,.10]]);grille((u,v)=>{const p=an(v),q=an(v+.01),d=[q[0]-p[0],q[1]-p[1]],l=Math.hypot(...d)||1,a=u*Math.PI*2*s,r=.052;return[s*(p[0]-d[1]/l*r*Math.cos(a)),p[1]+d[0]/l*r*Math.cos(a),r*Math.sin(a)]},16,44,0)}
+/* l'épi du logo, en grains violets, devant et derrière */
+const rayon=y=>{let b=.6;for(let v=.2;v<.55;v+=.004){const p=pc(v);if(Math.abs(p[1]-y)<.012)b=p[0]}return b};
+for(const face of[1,-1])for(const[gx,gy,inc]of[[0,.80,0],[-.10,.66,.5],[.10,.66,-.5],[-.10,.50,.5],[.10,.50,-.5],[-.09,.34,.5],[.09,.34,-.5]]){const R=rayon(gy),a0=gx/R;grille((u,v)=>{const a=u*Math.PI*2,b=(v-.5)*Math.PI,ex=.052*Math.cos(b)*Math.cos(a),ey=.092*Math.sin(b),ez=.03*Math.cos(b)*Math.sin(a),px=ex*Math.cos(inc)-ey*Math.sin(inc),py=ex*Math.sin(inc)+ey*Math.cos(inc),rr=rayon(gy)+(py)*.12+ez+.006,an=a0+px/R;return[face*rr*Math.sin(an),gy+py,face*rr*Math.cos(an)]},14,12,2)}
+
+return G={P,N,M,I}}
+function lumiere(gl){const{P,N,M,I}=modele(),U={};let pr;
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o};
+pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,`attribute vec3 p,n;attribute float m;uniform float a,k,dy,asp;varying vec3 vn,vp;varying float vm;
+void main(){float c=cos(a),s=sin(a);mat3 r=mat3(c,0.,-s,0.,1.,0.,s,0.,c);float t=.16;mat3 q=mat3(1.,0.,0.,0.,cos(t),sin(t),0.,-sin(t),cos(t));vec3 w=q*r*p;vn=q*r*n;vp=w;vm=m;float z=6.-w.z*k;gl_Position=vec4((w.x*k)/asp*2.35,(w.y*k+dy)*2.35,(z-6.)*.5,z);}`));
+gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 vn,vp;varying float vm;uniform vec3 met;
+float env(vec3 d){float h=d.y*.5+.5;float b=mix(.66,1.02,smoothstep(.10,.75,h));b+=.55*smoothstep(.10,.0,abs(d.x-.45))*step(-.5,d.y);b+=.35*smoothstep(.16,.0,abs(d.x+.62));b-=.26*smoothstep(.16,.0,abs(d.x-.80))+.22*smoothstep(.14,.0,abs(d.x+.88));return b;}
+void main(){vec3 n=normalize(vn);if(n.z<0.)n=-n;vec3 v=vec3(0.,0.,1.),r=reflect(-v,n);float e=env(r),f=pow(1.-max(n.z,0.),3.);vec3 l=normalize(vec3(-.4,.8,.6));float d=max(dot(n,l),0.),s=pow(max(dot(r,l),0.),40.);vec3 c;
+if(vm<.5){c=met*(.24+.84*e)*(.86+.22*d)+vec3(1.,.95,.82)*(s*.75+f*.22);}else if(vm<1.5){c=vec3(.075,.07,.09)*(.7+.9*d)+vec3(.35)*s+vec3(.16)*f;}else{c=vec3(.357,.169,.839)*(.55+.65*d)+vec3(1.)*s*.45;}
+gl_FragColor=vec4(c,1.);}`));gl.linkProgram(pr);gl.useProgram(pr);
+const buf=(nom,d,k)=>{const b=gl.createBuffer(),a=gl.getAttribLocation(pr,nom);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,k,gl.FLOAT,false,0,0)};buf('p',P,3);buf('n',N,3);buf('m',M,1);
+gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(I),gl.STATIC_DRAW);['a','k','dy','asp','met'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);return U}
+const born=x=>Math.max(0,Math.min(1,x)),sort=x=>1-Math.pow(1-born(x),3),rebond=x=>{x=born(x);const c=1.35;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+function tirage(cas,A){let g=7;const al=()=>(g=(g*16807)%2147483647)/2147483647,conf=[];for(let i=0;i<A.n;i++){const s=i%2?1:-1,a=(38+al()*46)*Math.PI/180,v=(.9+al()*1.25);conf.push({s,vx:-s*Math.cos(a)*v,vy:-Math.sin(a)*v*1.5,k:1.5+al()*.9,c:COUL[Math.floor(al()*5)],w:6+al()*7,h:10+al()*12,g:al()<.3,ph:al()*6.3,vr:3+al()*7,vb:.8+al()*2,d:al()*.16+(cas==='platine'&&i>190?.9:0),vt:.20+al()*.16})}return conf}
+const ech=(t)=>String(t==null?'':t).replace(/[&<>"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CSS='.tf{position:fixed;inset:0;z-index:99999;background:#fff;color:#141418;overflow:hidden;cursor:pointer;outline:0}.tf canvas{position:absolute;inset:0;width:100%;height:100%}'
+ +'.tf-txt{position:absolute;left:0;right:0;top:71%;text-align:center;padding:0 20px}.tf-txt small{display:block;font:400 15px/1.4 "Segoe UI",system-ui,sans-serif;color:#5d5d66}.tf-txt h1{margin:4px 0 6px;font:400 clamp(32px,5vw,64px)/1.1 Georgia,serif;color:#141418}'
+ +'.tf-txt p{margin:0;font:400 17px/1.4 "Segoe UI",system-ui,sans-serif;color:#141418}.tf-txt p b{color:#5b2bd6}.tf-fin{position:absolute;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));text-align:center;font:400 13px "Segoe UI",system-ui,sans-serif;color:#5d5d66}';
+
+/* Ce qui s'affiche pour un trophée gagné. « paliers » : ceux du moteur, pour la récompense choisie par Tom. */
+function fiche(t,paliers){const m=/^palier-(\d+)$/.exec(t.id),p=m&&(paliers||[]).find((x)=>x.montant===Number(m[1]));
+ if(m)return{id:t.id,cas:'palier',haut:'Palier franchi',titre:Number(m[1]).toLocaleString('fr-FR')+' €',bas:p&&p.recompense?'Ta récompense : ':t.desc,fort:p&&p.recompense?String(p.recompense):null};
+ if(t.id==='platine')return{id:t.id,cas:'platine',haut:'Tous les trophées sont gagnés',titre:'Platine',bas:'Il n’y en a plus un seul à gagner.',fort:null};
+ return{id:t.id,cas:'petit',haut:'Trophée débloqué',titre:t.nom,bas:t.desc,fort:null}}
+
+/* Joue une liste de fiches. o.vue(id) : appelé quand un trophée est montré ; o.fige : une image fixe à cette seconde (essais). */
+function jouer(liste,o){o=o||{};if(ouvert||!liste||!liste.length)return false;ouvert=true;
+ const calme=!o.anime&&!!(racine.matchMedia&&racine.matchMedia('(prefers-reduced-motion: reduce)').matches),avant=document.activeElement,tactile='ontouchstart'in racine;
+ if(!document.getElementById('tf-css')){const s=document.createElement('style');s.id='tf-css';s.textContent=CSS;document.head.appendChild(s)}
+ const el=document.createElement('div');el.className='tf';el.tabIndex=-1;el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.innerHTML='<canvas></canvas><canvas></canvas><div class="tf-txt" aria-live="polite"></div><div class="tf-fin"></div>';document.body.appendChild(el);el.focus();
+ const[cg,cc]=el.querySelectorAll('canvas'),x2=cc.getContext('2d'),txt=el.querySelector('.tf-txt'),fin=el.querySelector('.tf-fin');let gl=null,U=null;
+ try{gl=cg.getContext('webgl',{antialias:true,preserveDrawingBuffer:o.fige!=null});if(gl)U=lumiere(gl)}catch(e){gl=null}
+ let i=0,A,conf=[],t0=0;
+ const montre=()=>{const f=liste[i];A=CAS[f.cas]||CAS.petit;conf=calme?[]:tirage(f.cas,A);txt.innerHTML='<small>'+ech(f.haut)+'</small><h1>'+ech(f.titre)+'</h1><p>'+ech(f.bas)+(f.fort?'<b>'+ech(f.fort)+'</b>':'')+'</p>';el.setAttribute('aria-label',f.haut+' : '+f.titre);
+  fin.textContent=(tactile?'touche':'clique')+(i<liste.length-1?' pour voir le suivant ('+(i+2)+' sur '+liste.length+')':' pour continuer');t0=performance.now();if(o.vue)o.vue(f.id)};
+ function dessine(t){const W=innerWidth,H=innerHeight,dp=Math.min(2,devicePixelRatio||1);for(const c of[cg,cc])if(c.width!==Math.round(W*dp)||c.height!==Math.round(H*dp)){c.width=Math.round(W*dp);c.height=Math.round(H*dp)}
+  if(gl){const mont=rebond(t/1.15);gl.viewport(0,0,cg.width,cg.height);gl.clear(16640);const T=1.35,tt=Math.min(t,T),ang=calme?0:(tt-T)*(tt-T)*-5.2+(t>T?(t-T)*.75:0),r=W/H,k=A.taille*Math.min(1,r*1.35);gl.uniform1f(U.a,ang+.25);gl.uniform1f(U.k,k);gl.uniform1f(U.dy,-3.4*(1-mont)+.56);gl.uniform1f(U.asp,r);gl.uniform3fv(U.met,A.met);gl.drawElements(gl.TRIANGLES,G.I.length,gl.UNSIGNED_SHORT,0)}
+  x2.setTransform(dp,0,0,dp,0,0);x2.clearRect(0,0,W,H);const S=Math.min(H,W*1.3);
+  for(const c of conf){const q=t-.85-c.d;if(q<=0)continue;const e=(1-Math.exp(-c.k*q))/c.k,x=(c.s>0?W+10:-10)+c.vx*e*Math.max(S,W*.8)+Math.sin(q*c.vb+c.ph)*14,y=H*.80+(c.vy-c.vt)*e*S+c.vt*q*S;if(y>H+30)continue;
+   x2.save();x2.translate(x,y);x2.rotate(c.ph+q*c.vb);x2.scale(1,Math.cos(q*c.vr+c.ph));x2.fillStyle=c.c;if(c.g){x2.beginPath();x2.moveTo(0,-c.h*.7);x2.quadraticCurveTo(c.w*.8,0,0,c.h*.7);x2.quadraticCurveTo(-c.w*.8,0,0,-c.h*.7);x2.fill()}else x2.fillRect(-c.w/2,-c.h/2,c.w,c.h);x2.restore()}
+  const op=sort((t-.95)/.45);txt.style.opacity=op;txt.style.transform='translateY('+(1-op)*22+'px)';fin.style.opacity=born((t-1.6)/.5)}
+ const ferme=()=>{ouvert=false;document.removeEventListener('keydown',touche,true);if(gl){const x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext()}el.remove();try{if(avant&&avant.focus)avant.focus()}catch(e){/* rien */}if(o.fin)o.fin()};
+ const suite=()=>{if((performance.now()-t0)<500&&!calme)return;if(++i<liste.length)montre();else ferme()};   // un double clic ne saute pas un trophée
+ const touche=(e)=>{if(['Enter',' ','Escape'].indexOf(e.key)<0)return;e.preventDefault();e.stopPropagation();suite()};
+ el.addEventListener('click',(e)=>{e.stopPropagation();suite()});document.addEventListener('keydown',touche,true);
+ montre();(function b(){if(!ouvert||!el.isConnected)return;dessine(o.fige!=null?o.fige:calme?3:(performance.now()-t0)/1000);requestAnimationFrame(b)})();
+ return true}
+
+/* Montre les trophées gagnés depuis la dernière fois. La toute première fois, ceux déjà gagnés sont notés sans rien montrer. */
+function verifier(fiches,o){o=o||{};if(!fiches||ouvert)return 0;let v=null;
+ try{v=JSON.parse(localStorage.getItem(CLE)||'null')}catch(e){v=null}
+ const garde=()=>{try{localStorage.setItem(CLE,JSON.stringify(v));return true}catch(e){return false}};
+ if(!Array.isArray(v)){v=fiches.map((f)=>f.id);garde();return 0}
+ const N=fiches.filter((f)=>v.indexOf(f.id)<0);if(!N.length||o.compter)return N.length;
+ if(!garde())return 0;   // rien ne se garde : on ne rejouerait que ça à chaque ouverture
+ jouer(N,{vue:(id)=>{if(v.indexOf(id)<0)v.push(id);garde()},fige:o.fige,anime:o.anime});return N.length}
+racine.TropheeAnim={fiche,jouer,verifier,ouvert:()=>ouvert};
+})(window);
+</script>
 <script>
 (function () {
   'use strict';
@@ -515,6 +601,7 @@ details{border-bottom:1px solid #e4e4e8}summary{display:flex;justify-content:spa
     dessine = page + J.genereLe + notifCode + !!J._horsLigne;
     try { el.innerHTML = PAGES[page][1](); } catch (e) { el.innerHTML = '<div class="vide">Cette page n’a pas pu s’afficher (' + esc(e.message) + ').</div>' + pied(); }
     if (page === 'accueil') WR.seul();
+    setTimeout(feter, 400);
   }
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-va],[data-partie],[data-cherche],[data-per]'); if (!t || verrouille) return;
@@ -550,6 +637,11 @@ details{border-bottom:1px solid #e4e4e8}summary{display:flex;justify-content:spa
     var cle = stock.lire('cc-cle'), sel = stock.lire('cc-sel');
     if (!cle || sel !== env.sel) { verrou(cle && sel !== env.sel ? 'Le mot de passe a changé sur le PC : entre le nouveau.' : ''); return Promise.resolve(); }
     return dechiffrer(b64(cle), env).then(function (d) { J = d; J._horsLigne = horsLigne; }, function () { stock.ecrire('cc-cle', null); verrou('Entre ton mot de passe à nouveau.'); });
+  }
+  /* 24/12/2026 : un trophée gagné depuis la dernière ouverture (commun/trophee-anim.js, inséré par telephone.js). Jamais sur le lancement ni sur le Wrapped. */
+  function feter() {
+    if (!window.TropheeAnim || verrouille || document.getElementById('splash').style.display !== 'none' || document.getElementById('wr')) return;
+    try { TropheeAnim.verifier(g(J, 'pages.trophees')); } catch (e) { /* jamais bloquant */ }
   }
   function charger() {
     var b = document.getElementById('rafraichir'); b.classList.add('tourne');
@@ -603,7 +695,7 @@ details{border-bottom:1px solid #e4e4e8}summary{display:flex;justify-content:spa
       if (lance) return; lance = true;
       setTimeout(function () {
         sp.classList.add('ouvre');
-        setTimeout(function () { if (!calme) sp.classList.add('plein'); sp.classList.add('parti'); setTimeout(function () { sp.style.display = 'none'; if (page === 'accueil') WR.seul(); }, 260); }, calme ? 0 : 440);
+        setTimeout(function () { if (!calme) sp.classList.add('plein'); sp.classList.add('parti'); setTimeout(function () { sp.style.display = 'none'; if (page === 'accueil') WR.seul(); setTimeout(feter, 400); }, 260); }, calme ? 0 : 440);
       }, Math.max(0, (calme ? 450 : 1300) - (Date.now() - t0)));
     };
     var zone = document.getElementById('page');
