@@ -11,7 +11,7 @@
 <meta name="cc-pages" content="19">
 <meta name="robots" content="noindex">
 <meta name="cc-push" content="BKqU22g-wgKkSqC30zqPZ-asVO5W2Wxd-H-Q0YBPdmikUwtTcWQKBS_XS7NBik8Y2ZETUH7buO4f6c7PjXcFDEw">
-<meta name="cc-version" content="db0bbd57c19bca0e">
+<meta name="cc-version" content="7ee5aa99c2b870cb">
 <meta name="cc-donnees" content="https://raw.githubusercontent.com/kyrs0/cc-telephone/main/donnees.chiffre.json">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone.png">
@@ -315,7 +315,7 @@ racine.TropheeAnim={fiche,jouer,verifier,ouvert:()=>ouvert};
     });
     return `<svg class="cad" viewBox="0 0 346 296">${o}<text x="173" y="156" text-anchor="middle" style="font-size:41px;fill:#16161a">${eur(c.total)}</text><text x="173" y="180" text-anchor="middle" style="font:14px ${police}">${eur(g(J, 'tel.du10.total') || g(J, 'capital.du10.total'))} le 10</text></svg>`;
   }
-  const depassees = () => (g(J, 'budget.enveloppes') || []).filter((e) => e.groupe !== 'epargne' && e.reste < -0.004);
+  const depassees = () => (g(J, 'budget.enveloppes') || []).filter((e) => e.groupe !== 'epargne' && e.reste <= -1);
   function accueil() {
     const D = new Date(), dep = depassees(), pm = g(J, 'aFaire.planMois') || {}, pal = g(J, 'reperes.paliers') || [], pr = pal.find((x) => x.montant === g(J, 'reperes.prochainPalier'));
     const aVerser = (pm.lignes || []).filter((x) => x.cible - x.verse > 0.5), cal = (g(J, 'copilote.calendrier') || []).filter((x) => joursAvant(x.date) >= 0).slice(0, 4), paie = g(J, 'budget.prochainePaie');
