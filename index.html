@@ -11,7 +11,7 @@
 <meta name="cc-pages" content="19">
 <meta name="robots" content="noindex">
 <meta name="cc-push" content="BKqU22g-wgKkSqC30zqPZ-asVO5W2Wxd-H-Q0YBPdmikUwtTcWQKBS_XS7NBik8Y2ZETUH7buO4f6c7PjXcFDEw">
-<meta name="cc-version" content="f855bf05a2a46732">
+<meta name="cc-version" content="1a51255020468c3a">
 <meta name="cc-donnees" content="https://raw.githubusercontent.com/kyrs0/cc-telephone/main/donnees.chiffre.json">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone.png">
@@ -462,7 +462,9 @@ racine.TropheeAnim={fiche,jouer,verifier,ouvert:()=>ouvert};
   }
   function savoir() {
     const S = g(J, 'pages.savoir'); if (!S) return parti(); const px = (v, d) => (v == null ? '—' : num(v, d === 'JPY' ? 0 : 2) + ' ' + ({ USD: '$', JPY: '¥', EUR: '€' }[d] || d));
-    return h('Ta grille', 'sur 10') + S.notes.slice().sort((a, b) => (b.noteJour || b.note || 0) - (a.noteJour || a.note || 0)).map((n) => l(esc(n.nom), n.noteJour != null ? num(n.noteJour, 1) : n.note != null ? num(n.note, 1) : '—', 'prix juste ' + px(n.juste, n.devise) + (n.ecart != null ? ' · cours ' + pct(n.ecart) + ' du prix juste' : ''))).join('') + doux('La note informe, elle ne dit ni d’acheter ni de vendre.')
+    const Q = S.radar, po = (v) => (v == null ? '—' : num(v, v >= 100 ? 0 : 2) + ' $');
+    const rad = !Q ? '' : h('Radar de la semaine', Q.le ? 'passé le ' + dl(Q.le.slice(0, 10)) : '') + (Q.liste.length ? Q.liste.map((x) => l(esc(x.nom), pct(x.ecart), po(x.cours) + ', d’habitude ' + po(x.habituel) + ' · ' + x.points + '/' + x.sur)).join('') + doux('Le pourcentage compare le prix au prix habituel. À regarder le dimanche ; ça ne veut pas dire à acheter.') : doux('Rien à regarder pour l’instant parmi ' + Q.nb + ' entreprises.'));
+    return rad + h('Ta grille', 'sur 10') + S.notes.slice().sort((a, b) => (b.noteJour || b.note || 0) - (a.noteJour || a.note || 0)).map((n) => l(esc(n.nom), n.noteJour != null ? num(n.noteJour, 1) : n.note != null ? num(n.note, 1) : '—', 'prix juste ' + px(n.juste, n.devise) + (n.ecart != null ? ' · cours ' + pct(n.ecart) + ' du prix juste' : ''))).join('') + doux('La note informe, elle ne dit ni d’acheter ni de vendre.')
       + h('Les mots', S.mots.length + ' expliqués') + S.mots.slice().sort((a, b) => a.mot.localeCompare(b.mot, 'fr')).map((m) => `<details><summary>${esc(m.mot)}</summary><p>${esc(m.dit)}</p></details>`).join('');
   }
   function parcours() {
