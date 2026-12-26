@@ -11,7 +11,7 @@
 <meta name="cc-pages" content="19">
 <meta name="robots" content="noindex">
 <meta name="cc-push" content="BKqU22g-wgKkSqC30zqPZ-asVO5W2Wxd-H-Q0YBPdmikUwtTcWQKBS_XS7NBik8Y2ZETUH7buO4f6c7PjXcFDEw">
-<meta name="cc-version" content="1a51255020468c3a">
+<meta name="cc-version" content="6d82edc9f10b30a4">
 <meta name="cc-donnees" content="https://raw.githubusercontent.com/kyrs0/cc-telephone/main/donnees.chiffre.json">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone.png">
@@ -66,7 +66,7 @@ svg{display:block;width:100%}svg text{font-family:"DIN Alternate",Bahnschrift,sa
 .route{position:relative;padding-left:34px}.route:before{content:"";position:absolute;left:8px;top:8px;bottom:22px;width:2px;background:var(--f2)}.route div{position:relative;padding-bottom:18px}.route div:before{content:"";position:absolute;left:-31px;top:6px;width:9px;height:9px;border:1px solid var(--t);background:#fff;border-radius:50%}.route .ici:before{background:var(--v);border-color:var(--v);width:15px;height:15px;left:-34px;top:3px}.route b{font-size:17px;font-weight:400}.route small{display:block;font-size:13px;color:var(--d)}
 .cert{border:1px solid var(--v);outline:1px solid var(--v);outline-offset:3px;padding:16px;margin:22px 4px 26px}.cert>div:not(.l){display:flex;justify-content:space-between;align-items:baseline;gap:10px}.cert b{font:24px Georgia,serif}.cert>div:first-child .n{font-size:24px}.cert>.d{margin-bottom:10px}.cert .n,.rec .n{white-space:nowrap}
 .hab{border-top:1px solid var(--f);padding:11px 0}.hab b{font-weight:400}.hab p{font-size:19px}.hab small{color:var(--d);font-size:13px;display:block}
-.env .n{white-space:nowrap}.case.f span{color:var(--d)}#jv-r{margin-top:10px}
+.env .n{white-space:nowrap}.case.f span{color:var(--d)}
 #wr{position:fixed;inset:0;z-index:30;overflow:hidden;background:#5b2bd6;touch-action:manipulation}#wr .c{position:absolute;inset:0;background:var(--b);color:var(--t)}#wr .s{position:absolute;left:0;top:env(safe-area-inset-top);transform-origin:0 0}
 #wr .in{position:absolute;inset:0;padding:78px 28px 0}#wr h2{display:block;font:400 31px/1.2 Georgia,serif;margin:0}#wr p{font-size:18px;line-height:1.4}#wr .ge{font-size:136px;line-height:.9;letter-spacing:-3px;white-space:nowrap}#wr .mo{font-size:76px;line-height:1.02;letter-spacing:-2px;white-space:nowrap}
 #wr .bas{position:absolute;left:28px;right:28px;bottom:36px}#wr .av{font-size:16px;opacity:.78;margin-top:8px}#wr svg{overflow:visible}#wr .in svg{width:auto}#wr svg text{fill:currentColor}
@@ -249,22 +249,6 @@ racine.TropheeAnim={fiche,jouer,verifier,ouvert:()=>ouvert};
       notifCode = 'CC-NOTIF-' + b; stockEcrire('cc-notif', '1'); dessiner(true);
     }).catch(function (e) { bouton.textContent = e && e.message === 'refusé' ? 'Notifications refusées : Réglages iPhone › Notifications › Nisaba' : 'Impossible : ' + (e && e.message || e); });
   }
-  /* JARVIS (11/12/2026) : seulement par le lien du PC (Wi-Fi ou Tailscale), jamais sur l'appli publiée :
-     la question part au PC, le modèle local répond avec les chiffres du CC ; rien d'autre ne sort. */
-  var jv = { q: '', r: '', pense: false };
-  function jarvisHtml() {
-    return h('Demande à JARVIS') + '<input class="champ" id="jv-q" placeholder="Où j’en suis de mon capital ?" value="' + esc(jv.q) + '" autocomplete="off" enterkeyhint="send"><button class="plein" data-jv>Demander</button><div id="jv-r">' + jarvisRep() + '</div>';
-  }
-  function jarvisRep() { return jv.pense ? '<p class="jv-p"><i>JARVIS réfléchit…</i></p>' : jv.r ? '<p class="jv-p">' + esc(jv.r) + '</p><button data-jv-lire class="jv-l">Écouter</button>' : ''; }
-  function jarvisDemander() {
-    var c = document.getElementById('jv-q'); if (!c || !c.value.trim() || jv.pense) return;
-    jv.q = c.value.trim(); jv.pense = true; jv.r = ''; document.getElementById('jv-r').innerHTML = jarvisRep();
-    fetch('jarvis', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: jv.q }) })
-      .then(function (r) { return r.json(); })
-      .then(function (r) { jv.r = r && r.ok ? r.texte : 'JARVIS n’a pas pu répondre' + (r && r.erreur ? ' (' + r.erreur + ')' : '') + '.'; },
-        function () { jv.r = 'Le PC ne répond pas.'; })
-      .then(function () { jv.pense = false; var z = document.getElementById('jv-r'); if (z) z.innerHTML = jarvisRep(); });
-  }
   /* ═════════ Nisaba en petit : dessins communs ═════════ */
   const l = (a, b, sous, cls) => `<div class="l"><span>${a}${sous ? `<small>${sous}</small>` : ''}</span><span class="n ${cls || ''}">${b}</span></div>`;
   const lien = (p, a, b, sous, cls) => `<button class="l" data-va="${p}"><span>${a}${sous ? `<small>${sous}</small>` : ''}</span><span class="n ${cls || ''}">${b} ›</span></button>`;
@@ -329,7 +313,7 @@ racine.TropheeAnim={fiche,jouer,verifier,ouvert:()=>ouvert};
     if (pr) s += h('Prochain palier', 'reste ' + eur(pr.reste)) + jauge(pr.pct) + `<p>${eur(pr.montant)}${pr.dateHaute ? ` entre ${moisNom(pr.dateHaute)} et ${moisNom(pr.dateBasse)} ${pr.dateBasse.slice(0, 4)}` : ''}.${pr.recompense ? ' Récompense : ' + esc(pr.recompense.toLowerCase()) + '.' : ''}</p>`;
     const mv = g(J, 'tel.mouvements') || []; const fl = g(J, 'pages.fil') || []; if (fl.length) s += h('Fait sans toi') + fl.slice(0, 5).map((x) => l(esc(x.texte), '', esc(x.outil) + ' · ' + dl(String(x.quand).slice(0, 10)))).join('');
     if (mv.length) s += h('Derniers mouvements') + mv.map((m) => l(esc(m.libelle), (m.montant > 0 ? '+' : '') + centimes(m.montant), dl(m.date) + ' · ' + esc(m.compte), m.montant > 0 ? 'u' : '')).join('');
-    return s + (SOURCE ? '' : jarvisHtml()) + pied();
+    return s + pied();
   }
 
   /* ═════════ ARGENT ═════════ */
@@ -670,12 +654,9 @@ racine.TropheeAnim={fiche,jouer,verifier,ouvert:()=>ouvert};
       document.getElementById('maj').textContent = 'PC injoignable';
     }).then(function () { b.classList.remove('tourne'); dessiner(); });
   }
-  document.getElementById('page').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'jv-q') { e.preventDefault(); jarvisDemander(); } });
   document.getElementById('page').addEventListener('click', function (e) {
     var t;
     if (e.target.closest('[data-rafraichir]')) { if (!verrouille) charger(); return; }
-    if (e.target.closest('[data-jv]')) { jarvisDemander(); return; }
-    if (e.target.closest('[data-jv-lire]')) { try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(jv.r); u.lang = 'fr-FR'; speechSynthesis.speak(u); } catch (x) { /* pas de voix */ } return; }
     if ((t = e.target.closest('[data-widget]'))) {   // 07/12/2026 : copie le script du widget pour Scriptable
       var bw = t, src = document.getElementById('widget-src').textContent;
       (navigator.clipboard ? navigator.clipboard.writeText(src) : Promise.reject()).then(function () { bw.textContent = 'Copié ✓ — colle-le dans Scriptable'; }, function () { bw.textContent = 'Copie impossible'; });
